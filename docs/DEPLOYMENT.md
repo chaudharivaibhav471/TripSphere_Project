@@ -1,0 +1,13 @@
+# Deployment checklist
+- [ ] Create separate staging and production environments.
+- [ ] Use managed PostgreSQL with private networking and automated backups.
+- [ ] Deploy API and pricing service behind HTTPS reverse proxy.
+- [ ] Configure frontend API base URL to public API origin.
+- [ ] Store JWT/database/provider secrets in host secret manager.
+- [ ] Restrict CORS to the deployed frontend origin.
+- [ ] Configure structured logs, request IDs, metrics and alerts.
+- [ ] Configure Redis persistence and a dedicated worker for hold expiry/outbox jobs.
+- [ ] Run migrations and seed only synthetic demo data.
+- [ ] Run unit, API, concurrency and Playwright tests before release.
+- [ ] Verify backup restore and rollback procedure.
+- [ ] Never expose PostgreSQL or Redis publicly.

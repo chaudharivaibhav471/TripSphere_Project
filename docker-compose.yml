@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: tripsphere
+      POSTGRES_USER: tripsphere
+      POSTGRES_PASSWORD: tripsphere_dev_password
+    ports: ["5450:5432"]
+    volumes:
+      - tripsphere_pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tripsphere -d tripsphere"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    ports: ["6400:6379"]
+    volumes: [tripsphere_redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build: ./apps/api
+    env_file: .env
+    environment:
+      API_PORT: 4000
+      DATABASE_URL: postgres://tripsphere:tripsphere_dev_password@postgres:5432/tripsphere
+      JWT_SECRET: ${JWT_SECRET:-local_dev_only_change_me_32_chars_minimum}
+      HOLD_MINUTES: ${HOLD_MINUTES:-15}
+    ports: ["4020:4000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  pricing:
+    build: ./services/pricing
+    ports: ["8020:8000"]
+  web:
+    build: ./apps/web
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:4020
+    ports: ["3020:3000"]
+    depends_on: [api]
+volumes:
+  tripsphere_pgdata:
+  tripsphere_redisdata:
